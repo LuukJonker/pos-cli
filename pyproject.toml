@@ -1,0 +1,16 @@
+[project]
+name = "pos-cli"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "requests",
+    "thefuzz",
+    "rich",
+    "pydantic",
+    "appdirs"
+]
+
+[project.scripts]
+pos = "pos:main"

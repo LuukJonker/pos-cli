@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-
 import requests
 import json
 import uuid
@@ -8,6 +6,7 @@ import sys
 from rich.table import Table
 from rich.console import Console
 from rich.prompt import Prompt
+from rich.panel import Panel
 from datetime import datetime
 import appdirs
 from pathlib import Path
@@ -208,13 +207,64 @@ def print_transactions(transactions: list):
     console.print(table)
 
 
+def print_help():
+    console = Console()
+
+    # 1. Options Table
+    options_table = Table(show_header=False, box=None, padding=(0, 2))
+    options_table.add_column("Option", style="bold cyan")
+    options_table.add_column("Description", style="white")
+
+    options_table.add_row("--show", "Display your 15 most recent transactions")
+    options_table.add_row("-h, --help", "Show this help message and exit")
+
+    # 2. Examples Table
+    examples_table = Table(show_header=False, box=None, padding=(0, 2))
+    examples_table.add_column("Command", style="bold green")
+    examples_table.add_column("Result", style="dim")
+
+    examples_table.add_row("pos mandarijn", "Buy 1x mandarijn")
+    examples_table.add_row("pos 3 appel", "Buy 3x appel")
+    examples_table.add_row("pos 2 mandarijn, lipton", "Buy 2x mandarijn and 1x lipton")
+
+    # 3. Main Help Panel
+    help_panel = Panel.fit(
+        "A lightweight CLI to quickly purchase items via the SVIA POS API.\n"
+        "Supports fuzzy matching so you don't need the exact product name.",
+        title="[bold magenta]POS CLI Tool[/bold magenta]",
+        border_style="magenta",
+        padding=(1, 2),
+    )
+
+    # Print everything together
+    console.print(help_panel)
+    console.print("\n[bold yellow]USAGE:[/bold yellow]")
+    console.print("  pos [OPTIONS] <ITEMS...>\n")
+
+    console.print("[bold yellow]OPTIONS:[/bold yellow]")
+    console.print(options_table)
+    console.print("\n[bold yellow]EXAMPLES:[/bold yellow]")
+    console.print(examples_table)
+    console.print()
+
+
 def main(with_new_accesstoken=False):
     connector = Connector()
 
     if with_new_accesstoken:
         connector.new_access_token()
 
-    if "--show" in sys.argv:
+    # If no args
+    if len(sys.argv) == 1:
+        console.print(f"[red bold]✘ Error:[/red bold] Incorrect usage, run `pos --help` to see usage")
+        exit(1)
+
+    elif "--help" in sys.argv:
+        print_help()
+
+        return
+
+    elif "--show" in sys.argv:
         with console.status("Loading transactions..."):
             print_transactions(connector.transactions())
 

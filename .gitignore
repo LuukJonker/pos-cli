@@ -1,2 +1,6 @@
 __pycache__
 .vscode
+
+# Uv things
+build
+pos_cli.egg-info
