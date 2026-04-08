@@ -83,15 +83,20 @@ class Connector:
 
             code = resp.headers["location"].split("code=")[1]
 
-            new_cookie_str = resp.headers["Set-Cookie"]
-            session_index = new_cookie_str.index("session=") + len("session=")
-            self.storage.session_key = new_cookie_str[
-                session_index : new_cookie_str.index(";", session_index)
-            ]
+            try:
+                # Parse out the new session key
+                new_cookie_str = resp.headers["Set-Cookie"]
+                session_index = new_cookie_str.index("session=") + len("session=")
+                self.storage.session_key = new_cookie_str[
+                    session_index : new_cookie_str.index(";", session_index)
+                ]
 
-            resp = requests.post(
-                "https://pos.svia.nl/api/login/oauth/viaduct/", json={"code": code}
-            )
+                resp = requests.post(
+                    "https://pos.svia.nl/api/login/oauth/viaduct/", json={"code": code}
+                )
+            except:
+                # If it fails, just continue
+                console.print("[bold yellow] Failed to get the new session key")
 
             self.storage.access_token = json.loads(resp.text)["access_token"]
 
@@ -195,12 +200,10 @@ def make_sure(amount: float) -> bool:
 def print_transactions(transactions: list):
     table = Table()
 
-    # Add the columns
     table.add_column("Date", justify="left", no_wrap=True, highlight=True)
     table.add_column("Producs")
     table.add_column("Price", justify="right", style="green", highlight=True)
 
-    # Add the rows
     for transaction in transactions:
         table.add_row(*transaction)
 
@@ -210,7 +213,7 @@ def print_transactions(transactions: list):
 def print_help():
     console = Console()
 
-    # 1. Options Table
+    # Options Table
     options_table = Table(show_header=False, box=None, padding=(0, 2))
     options_table.add_column("Option", style="bold cyan")
     options_table.add_column("Description", style="white")
@@ -218,7 +221,7 @@ def print_help():
     options_table.add_row("--show", "Display your 15 most recent transactions")
     options_table.add_row("-h, --help", "Show this help message and exit")
 
-    # 2. Examples Table
+    # Examples Table
     examples_table = Table(show_header=False, box=None, padding=(0, 2))
     examples_table.add_column("Command", style="bold green")
     examples_table.add_column("Result", style="dim")
@@ -227,7 +230,7 @@ def print_help():
     examples_table.add_row("pos 3 appel", "Buy 3x appel")
     examples_table.add_row("pos 2 mandarijn, lipton", "Buy 2x mandarijn and 1x lipton")
 
-    # 3. Main Help Panel
+    # Main Help Panel
     help_panel = Panel.fit(
         "A lightweight CLI to quickly purchase items via the SVIA POS API.\n"
         "Supports fuzzy matching so you don't need the exact product name.",
@@ -236,7 +239,7 @@ def print_help():
         padding=(1, 2),
     )
 
-    # Print everything together
+    # Print everything
     console.print(help_panel)
     console.print("\n[bold yellow]USAGE:[/bold yellow]")
     console.print("  pos [OPTIONS] <ITEMS...>\n")

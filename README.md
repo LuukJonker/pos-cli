@@ -2,31 +2,25 @@
 
 A lightweight command-line interface to quickly purchase items via the SVIA POS API. It uses fuzzy string matching, so you don't need to type the exact product names, and supports bulk purchasing in a single command.
 
-## Prerequisites
-
-This script requires Python 3 and a couple of external libraries. You can install the required dependencies using `pip`:
-
-```bash
-pip install requests thefuzz
-```
-
 ## Installation
 
-To run this tool from anywhere on your system using the `pos` command, we will make the script executable and link it to your user's binary directory.
+This project is built using modern Python packaging (`pyproject.toml`). The recommended way to install it globally on your system is using **`uv`** (or `pipx`), which safely isolates the tool and automatically adds the `pos` command to your `$PATH`.
 
-**1. Make the script executable**
-Navigate to the directory containing `pos.py` and grant it execute permissions:
+### Option 1: Install via `uv` (Recommended)
+If you don't have `uv` installed, get it via: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+
+Navigate to the directory containing this repository and run:
 ```bash
-chmod +x pos.py
+uv tool install .
 ```
 
-**2. Create a symbolic link in your PATH**
-Link the script to `~/.local/bin/` (the standard local binary directory for Fedora and most Linux distributions) and name the link `pos`:
+### Option 2: Install via `pipx`
+If you don't have `pipx` installed, get it via: `python3 -m
+pip install --user pipx && python3 -m pipx ensurepath`
+Navigate to the directory containing this repository and run:
 ```bash
-ln -s "$(pwd)/pos.py" ~/.local/bin/pos
+pipx install .
 ```
-
-*Note: Ensure that `~/.local/bin` is included in your system's `$PATH`. If your shell doesn't recognize the `pos` command after linking, add `export PATH="$HOME/.local/bin:$PATH"` to your `~/.bashrc` or `~/.zshrc`.*
 
 ## Usage
 

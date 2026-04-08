@@ -4,3 +4,7 @@ __pycache__
 # Uv things
 build
 pos_cli.egg-info
+uv.lock
+dist
+
+.venv
