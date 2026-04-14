@@ -5,7 +5,7 @@ from thefuzz import fuzz
 import sys
 from rich.table import Table
 from rich.console import Console
-from rich.prompt import Prompt
+from rich.prompt import Prompt, Confirm
 from rich.panel import Panel
 from datetime import datetime
 import appdirs
@@ -80,6 +80,14 @@ class Connector:
                 headers={"Cookie": f"session={self.storage.session_key}"},
                 allow_redirects=False,
             )
+
+            try:
+                resp.raise_for_status()
+            except:
+                self.storage.session_key = Prompt.ask(
+                    "[bold cyan]>[/bold cyan] Please enter your session key"
+                )
+                return self.new_access_token()
 
             code = resp.headers["location"].split("code=")[1]
 
@@ -174,6 +182,11 @@ class Connector:
 
         return transactions
 
+    def account(self):
+        resp = self._get(f"api/account")
+
+        return json.loads(resp)
+
 
 def query_search(query: str, items: dict):
     results = []
@@ -185,16 +198,6 @@ def query_search(query: str, items: dict):
 
     results.sort(key=lambda r: r["score"], reverse=True)
     return results
-
-
-def make_sure(amount: float) -> bool:
-    while True:
-        ans = input(f"Are you sure you wanna purchase €{amount} of items? (y/n)")
-
-        if ans == "y":
-            return True
-        elif ans == "n":
-            return False
 
 
 def print_transactions(transactions: list):
@@ -259,7 +262,9 @@ def main(with_new_accesstoken=False):
 
     # If no args
     if len(sys.argv) == 1:
-        console.print(f"[red bold]✘ Error:[/red bold] Incorrect usage, run `pos --help` to see usage")
+        console.print(
+            f"[red bold]✘ Error:[/red bold] Incorrect usage, run `pos --help` to see usage"
+        )
         exit(1)
 
     elif "--help" in sys.argv:
@@ -270,6 +275,11 @@ def main(with_new_accesstoken=False):
     elif "--show" in sys.argv:
         with console.status("Loading transactions..."):
             print_transactions(connector.transactions())
+
+        return
+
+    elif "--balance" in sys.argv:
+        console.print(f'€{connector.account()["balance"] / 100:.2f}')
 
         return
 
@@ -308,7 +318,7 @@ def main(with_new_accesstoken=False):
         sum(connector.product_dict[p]["price"] * num for p, num in purchases) / 100
     )
     if amount_spending > 5.0:
-        if not make_sure(amount_spending):
+        if not Confirm.ask(f"Are you sure you wanna purchase €{amount_spending} of items?"):
             print("Not purchasing...")
             exit(1)
 
